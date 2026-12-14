@@ -6,13 +6,7 @@ module:
 
 const Bank = @opaque_type "FMOD_STUDIO_BANK*";
 
-const _is_emscripten = () -> Bool => @native ''
-    #ifdef __EMSCRIPTEN__
-        true
-    #else
-        false
-    #endif
-'';
+const _is_emscripten = () -> Bool => @native "\n#ifdef __EMSCRIPTEN__\ntrue\n#else\nfalse\n#endif\n";
 
 # load whole bank into ram
 const _load_memory = (system :: System, path :: C_String, bank :: &mut Bank) -> Result => (

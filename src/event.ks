@@ -128,7 +128,7 @@ const set_volume = (instance :: EventInstance, volume :: Float32) -> EventInstan
     instance
 );
 
-const set_parameter = (instance :: EventInstance, name :: &str, value :: Float32) -> EventInstance => (
+const set_param = (instance :: EventInstance, name :: &str, value :: Float32) -> EventInstance => (
     let result :: Result = (
         let name = C_String.from_str(name);
         @defer C_String.drop(name);
