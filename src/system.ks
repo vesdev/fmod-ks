@@ -104,3 +104,22 @@ const set_listener = (
         "system.set_listener",
     );
 );
+
+const set_param = (system :: System, name :: &str, value :: Float32) => (
+    let result :: Result = (
+        let name = C_String.from_str(name);
+        @defer C_String.drop(name);
+        
+        @native ''FMOD_Studio_System_SetParameterByName(
+    		\(system.handle),
+    		\(name),
+    		\(value),
+    	    0
+        )''
+    );
+    
+    check(
+        result,
+        "system.set_param",
+    );
+);
