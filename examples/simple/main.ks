@@ -23,7 +23,7 @@ fmod.bus.set_volume(bus, 0.5);
 while true do (
     # -- playing events --
     # you should generally prefer GUID's instead
-    fmod.event.play(sys, "event:/meow");
+    fmod.event.instance(sys, "event:/meow") |> fmod.event.play;
     
     fmod.system.update(sys);
     

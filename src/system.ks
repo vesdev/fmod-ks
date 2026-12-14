@@ -76,15 +76,18 @@ const update = (system :: System) => (
 const set_listener = (
     system :: System,
     position :: { Float32, Float32, Float32 },
+    velocity :: { Float32, Float32, Float32 },
     forward :: { Float32, Float32, Float32 },
     up :: { Float32, Float32, Float32 },
 ) => (
     let { px, py, pz } = position;
+    let { vx, vy, vz } = velocity;
     let { fx, fy, fz } = forward;
     let { ux, uy, uz } = up;
     
     let mut attributes :: @opaque_type "FMOD_3D_ATTRIBUTES" = @native ''(FMOD_3D_ATTRIBUTES) {
 		.position = { \(px), \(py), \(pz) },
+		.velocity = { \(vx), \(vy), \(vz) },
 		.forward = { \(fx), \(fy), \(fz) },
 		.up = { \(ux), \(uy), \(uz) },
 	}'';
