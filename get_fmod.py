@@ -7,7 +7,7 @@ import tempfile
 
 import requests
 
-fmod_version = "20400"
+fmod_version = "20401"
 fmod_dir = "fmod"
 
 if len(sys.argv) != 2:
@@ -103,7 +103,7 @@ if extract and os.path.exists(dest):
 
 # First login and get a token!
 response = requests.post(fmodlink, auth=(user, password))
-token = response.json()["token"]
+login = response.json()
 
 print("Received token from FMOD login API.")
 
@@ -113,9 +113,9 @@ response = requests.get(
     params={
         "path": f"files/fmodstudio/api/{path}/",
         "filename": filename,
-        "user": user,
+        "user_id": login["user"],
     },
-    headers={"Authorization": f"Bearer {token}"},
+    headers={"Authorization": f"FMOD {login['token']}"},
 )
 
 url = response.json()["url"]
