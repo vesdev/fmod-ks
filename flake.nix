@@ -32,7 +32,18 @@
           fmod-ks = pkgs.callPackage ./package.ks.nix { };
 
           get-fmod = pkgs.writers.writePython3Bin "get-fmod"
-            { libraries = ps: [ ps.requests ]; }
+            {
+              libraries = ps: [ ps.requests ];
+              makeWrapperArgs = [
+                "--prefix"
+                "PATH"
+                ":"
+                "${pkgs.lib.makeBinPath [ pkgs.p7zip ]}"
+                "--set"
+                "FMOD_VERSION"
+                fmod-ks.fmodVersion
+              ];
+            }
             (builtins.readFile ./get_fmod.py);
 
           buildInputs = fmod-ks.runtimeLibs;
@@ -59,6 +70,9 @@
           _module.args.pkgs = import nixpkgs {
             inherit system;
             overlays = [ inputs.tcc-overlay.overlays.default ];
+
+            config.allowUnfreePredicate = pkg:
+              nixpkgs.lib.hasPrefix "fmod-sdk-" (nixpkgs.lib.getName pkg);
           };
 
           packages = {

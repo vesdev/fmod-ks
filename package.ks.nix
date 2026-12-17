@@ -1,6 +1,17 @@
 # scuffed package definition
-{ lib, stdenv, stdenvNoCC, libpulseaudio, alsa-lib }:
+{ lib, stdenv, stdenvNoCC, requireFile, libpulseaudio, alsa-lib }:
 
+let
+  fmodVersion = "20401";
+
+  # i hate nix
+  sdk-hashes = {
+    linux = "sha256-QCTWJPNN9D8WPGVIpZUEs4kpzlkchIutE6s24ZNMbug=";
+    windows = "sha256-PmEa7H5uTeKs3RHDG/sjKbPXoiigd8Vnx52TVXtcH+w=";
+    html5 = "sha256-3rAFdSLL+iZUt5v+1eK9SvFQi5PQaB21JQcTaAHO9oY=";
+  };
+
+in
 stdenvNoCC.mkDerivation {
   name = "fmod-ks";
 
@@ -24,6 +35,17 @@ stdenvNoCC.mkDerivation {
 
   passthru = {
     kastDeps = [ ];
+
+    inherit fmodVersion;
+
+    sdk = lib.mapAttrs
+      (platform: hash: requireFile {
+        name = "fmod-sdk-${platform}-${fmodVersion}";
+        hashMode = "recursive";
+        inherit hash;
+        message = "run `get-fmod ${platform}`";
+      })
+      sdk-hashes;
 
     runtimeLibs = [
       stdenv.cc.cc.lib

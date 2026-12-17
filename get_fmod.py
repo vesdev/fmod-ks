@@ -2,12 +2,13 @@ import getpass
 import glob
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 
 import requests
 
-fmod_version = "20401"
+fmod_version = os.environ["FMOD_VERSION"]
 fmod_dir = "fmod"
 
 if len(sys.argv) != 2:
@@ -40,7 +41,7 @@ elif platform == "windows":
     # Windows...
     path = "Windows"
     filename = f"fmodstudioapi{fmod_version}win-installer.exe"
-    extract = False
+    extract = True
 elif platform == "android":
     # Android...
     path = "Android"
@@ -67,6 +68,12 @@ keep = {
         "api/core/lib/arm64/libfmod.so*",
         "api/studio/lib/x86_64/libfmodstudio.so*",
         "api/studio/lib/arm64/libfmodstudio.so*",
+    ],
+    "windows": [
+        "api/core/lib/x64/fmod.dll",
+        "api/core/lib/x64/fmod_vc.lib",
+        "api/studio/lib/x64/fmodstudio.dll",
+        "api/studio/lib/x64/fmodstudio_vc.lib",
     ],
     "html5": [
         "api/studio/lib/browser/*/c_cpp/fmodstudio*.a",
@@ -134,8 +141,24 @@ if extract:
     print(f"Extracting into {dest}.")
 
     with tempfile.TemporaryDirectory() as tmp:
-        shutil.unpack_archive(download, tmp)
-        [root] = os.listdir(tmp)
-        trim(os.path.join(tmp, root), dest)
+        if platform == "windows":
+            subprocess.run(
+                ["7z", "x", "-y", f"-o{tmp}", download],
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+            root = tmp
+        else:
+            shutil.unpack_archive(download, tmp)
+            [root] = os.listdir(tmp)
+            root = os.path.join(tmp, root)
+        trim(root, dest)
 
     os.remove(download)
+
+    if shutil.which("nix"):
+        name = f"fmod-sdk-{platform}-{fmod_version}"
+        subprocess.run(
+            ["nix", "store", "add", "--name", name, dest],
+            check=True,
+        )
